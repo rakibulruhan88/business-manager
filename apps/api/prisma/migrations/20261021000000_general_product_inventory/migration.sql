@@ -1,0 +1,16 @@
+ALTER TYPE "SaleMode" RENAME VALUE 'FULL_ROLL' TO 'BY_UNIT';
+ALTER TABLE "InventoryBatch" RENAME COLUMN "originalRolls" TO "originalQuantity";
+ALTER TABLE "InventoryBatch" RENAME COLUMN "availableRolls" TO "availableQuantity";
+ALTER TABLE "PurchaseLine" RENAME COLUMN "rollCount" TO "quantity";
+ALTER TABLE "SaleLine" RENAME COLUMN "rollsSold" TO "quantity";
+ALTER TABLE "SaleLine" RENAME COLUMN "unitPricePerRoll" TO "unitPrice";
+ALTER TABLE "SaleBatchAllocation" RENAME COLUMN "rollsSold" TO "quantity";
+ALTER TABLE "SaleBatchAllocation" RENAME COLUMN "rollsBefore" TO "quantityBefore";
+ALTER TABLE "SaleBatchAllocation" RENAME COLUMN "rollsAfter" TO "quantityAfter";
+ALTER TABLE "StockMovement" RENAME COLUMN "rollsChange" TO "quantityChange";
+ALTER TABLE "StoreSettings" RENAME COLUMN "lowStockRollThreshold" TO "lowStockQuantityThreshold";
+ALTER TABLE "Product" ADD COLUMN "category" TEXT, ADD COLUMN "defaultPrice" DECIMAL(14,2);
+ALTER TABLE "StoreSettings" ALTER COLUMN "storeName" SET DEFAULT 'Versity Business Management';
+ALTER TABLE "StoreSettings" ALTER COLUMN "invoicePrefix" SET DEFAULT 'VB-';
+ALTER TABLE "ProductVariant" ALTER COLUMN "color" SET DEFAULT 'Standard';
+ALTER TABLE "Product" ADD CONSTRAINT "Product_defaultPrice_nonnegative" CHECK ("defaultPrice" IS NULL OR "defaultPrice" >= 0);

@@ -1,0 +1,16 @@
+**
+!package.json
+!package-lock.json
+!apps/api
+!apps/web/package.json
+!apps/mobile/package.json
+!packages/contracts
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+**/.versity-invoice-storage
+**/.invoice-import-storage
+apps/api/src/generated
+**/*.log
+**/.DS_Store

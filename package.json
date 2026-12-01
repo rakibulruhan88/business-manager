@@ -1,0 +1,28 @@
+{
+  "name": "versity-business-management",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "npm@11.12.1",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "npm run dev --workspace @versity/web",
+    "dev:api": "npm run dev --workspace @versity/api",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:generate": "npm run prisma:generate --workspace @versity/api",
+    "db:migrate": "npm exec --workspace @versity/api -- prisma migrate dev",
+    "db:studio": "npm exec --workspace @versity/api -- prisma studio --port 5557",
+    "db:seed": "npm run prisma:seed --workspace @versity/api",
+    "setup": "node scripts/setup.mjs",
+    "db:deploy": "npm exec --workspace @versity/api -- prisma migrate deploy",
+    "test:api": "npm run test --workspace @versity/api --",
+    "local:admin": "node --import tsx scripts/local-admin.mjs --apply",
+    "mobile:connect": "node scripts/mobile-connect.mjs"
+  }
+}

@@ -1,0 +1,52 @@
+# Separate from Afia: own project name, containers, network, volumes and loopback port.
+name: versity-live
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: versity_business_management
+      POSTGRES_USER: versity
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env}
+    # No host port: only the API container can reach this database.
+    volumes: [db:/var/lib/postgresql/data]
+    mem_limit: 384m
+    cpus: 0.75
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U versity -d versity_business_management"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    logging: &logs
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+  api:
+    image: versity-live-api
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db: { condition: service_healthy }
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      API_PORT: "3100"
+      DATABASE_URL: postgresql://versity:${POSTGRES_PASSWORD}@db:5432/versity_business_management
+      INVOICE_IMPORT_STORAGE_ROOT: /srv/versity-storage
+    ports: ["127.0.0.1:${VERSITY_PORT:-3110}:3100"]
+    volumes: [storage:/srv/versity-storage]
+    mem_limit: 1g
+    cpus: 1
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 40s
+      retries: 6
+    logging: *logs
+volumes:
+  db:
+  storage:
