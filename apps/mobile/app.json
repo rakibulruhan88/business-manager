@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Versity",
+    "slug": "versity-business-management",
+    "version": "0.1.0",
+    "platforms": [
+      "android",
+      "ios"
+    ],
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F3F5FA",
+    "android": {
+      "predictiveBackGestureEnabled": true
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-router",
+      "expo-font",
+      "expo-status-bar",
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Versity to choose a store logo from your photos.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "scheme": "versity"
+  }
+}

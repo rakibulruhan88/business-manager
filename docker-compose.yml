@@ -1,0 +1,21 @@
+name: versity-business-management
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: versity-business-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: versity_business_management
+      POSTGRES_USER: versity
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5443:5432"
+    volumes:
+      - versity_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U versity -d versity_business_management"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  versity_postgres_data:

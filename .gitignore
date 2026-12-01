@@ -1,0 +1,30 @@
+node_modules/
+dist/
+.vite/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.idea/
+.vscode/
+apps/api/src/generated/prisma/
+*.tsbuildinfo
+
+# Private invoice import files (default storage roots, never public assets).
+.invoice-import-storage/
+
+# Deployment releases, private backups and generated PDF output.
+dist-release/
+backups/
+/output/pdf/
+/output/test-pdfs/
+
+.versity-invoice-storage/
+.local/
+
+# University Android push configuration; FCM private keys never belong in source.
+apps/mobile/google-services.json
+**/*firebase-adminsdk*.json
+**/service-account*.json

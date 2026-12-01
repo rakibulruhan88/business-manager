@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+:root {
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  color: #24211e;
+  background: #f6f3ee;
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --primary: #895332;
+  --primary-hover: #704127;
+  --primary-strong: #59341f;
+  --primary-foreground: #ffffff;
+  --primary-soft: #f2e8de;
+  --primary-border: #d9bfa8;
+  --background: #f6f3ee;
+  --surface: #fffdfa;
+  --surface-muted: #eee9e1;
+  --foreground: #24211e;
+  --foreground-secondary: #514a42;
+  --muted-foreground: #756c61;
+  --border: #e2dbd1;
+  --input: #cbc1b5;
+  --ring: #895332;
+  --success: #3f6449;
+  --success-soft: #edf3ec;
+  --warning: #85551b;
+  --warning-soft: #faf0dd;
+  --danger: #b53f34;
+  --danger-hover: #97332a;
+  --danger-soft: #fbedeb;
+  --shadow-card: none;
+  --shadow-float: 0 16px 48px rgb(36 33 30 / 0.16);
+  --brand-accent: #9a5b35;
+
+  /* Compatibility aliases used throughout the existing application. */
+  --page: var(--background);
+  --sidebar: #eee8de;
+  --surface-subtle: var(--surface-muted);
+  --surface-warm: var(--primary-soft);
+  --ink: var(--foreground);
+  --ink-soft: var(--foreground-secondary);
+  --muted: var(--muted-foreground);
+  --border-strong: var(--input);
+  --accent: var(--primary);
+  --accent-strong: var(--primary-hover);
+  --accent-soft: var(--primary-border);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--page);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100svh;
+  background: var(--page);
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  color: var(--foreground);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: Manrope, Inter, ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: var(--primary-border);
+  color: var(--primary-strong);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+/* Shared by Receive Purchase controls and its portaled picker only. */
+.purchase-form-controls :is(input, textarea, select):focus,
+.purchase-form-controls button:focus-visible {
+  border-color: var(--primary);
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.purchase-form-controls button:not(.border):focus-visible {
+  outline: 1px solid var(--primary);
+  outline-offset: 2px;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+@media (max-width: 767px) {
+  input,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+[cmdk-group-heading] {
+  padding: 0.5rem 0.75rem 0.35rem;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+[data-vaul-drawer][data-vaul-drawer-direction=bottom]::after {
+  display: none;
+}
