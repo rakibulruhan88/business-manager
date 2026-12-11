@@ -1,94 +1,121 @@
-# Versity Business Management
+# Business Management System
 
-A standalone university inventory and sales project, copied from the Afia application and adapted for ordinary products. This repository contains the API, adapted web client and a separate React Native + Expo Android foundation in `apps/mobile`.
+An Android app that lets a small shop run its stock, sales, customer dues and cash from one phone.
 
-## Run locally
+Final project for **CSE 300: Software Development Project III**, Department of CSE,
+Bangladesh University of Business and Technology (BUBT). Fall 2026, Intake 47, Section 3.
+
+| Name | ID |
+|---|---|
+| Rakibul Hasan Rohan | 20244203053 |
+| Md Eklas Uddin Sheikh | 20244203049 |
+| Abu Rihan Hridoy | 20244203067 |
+| Arafat Rahman | 20244203083 |
+| Sumaiya Islam | 20244203084 |
+
+Supervised by **Sumona Yeasmin**, Lecturer, Department of CSE.
+
+<p>
+  <img src="docs/screenshots/home.jpg" width="200" alt="Home">
+  <img src="docs/screenshots/new-sale.jpg" width="200" alt="New sale">
+  <img src="docs/screenshots/invoice.jpg" width="200" alt="Invoice">
+  <img src="docs/screenshots/cashbook.jpg" width="200" alt="Cashbook">
+</p>
+
+## The problem
+
+Most small shops near our campus keep their records in a notebook. Stock counts drift from what is on
+the shelf, customer dues get lost on loose pages, customers get no proper invoice, and the owner cannot
+see what the staff changed. This project moves that work onto an Android phone, with every business
+rule checked on a server.
+
+## Features
+
+- **Login and roles.** Owner and Staff accounts. Staff get only the permissions the owner gives them,
+  with presets such as Cashier and Stock staff. One active login per account.
+- **Dashboard.** Today's sales, money in and out, total customer due and recent sales.
+- **Inventory.** Products with SKU, category, selling price and variants such as `Black / M`.
+  Low-stock labels.
+- **Receive stock.** Purchases from suppliers create stock batches with purchase and selling price.
+- **New sale.** Three steps (products, payment, review). Stock is taken from the oldest batch first.
+  Every amount is calculated in whole paisa on the server.
+- **Invoice.** Share the invoice as a PDF or send it by email. Return items or void the sale, always
+  with a reason.
+- **Customers and dues.** Opening due, due per invoice, and later payments paid to the oldest due first
+  or to chosen invoices, with numbered receipts.
+- **Cashbook.** Money in, expenses, supplier payments and other money out, with filters and totals.
+- **Owner tools.** Staff management, an activity log of every change, and store settings
+  (name, logo, invoice prefix, stock alert limit).
+
+## Tech stack
+
+| Part | Technology |
+|---|---|
+| Android app | React Native 0.88, Expo SDK 58, Expo Router, TypeScript |
+| Backend API | NestJS 11 (Node.js 24), REST, JWT login |
+| Database | PostgreSQL 17 with Prisma ORM |
+| Other | Expo SecureStore, Expo Notifications, PDFKit, Docker |
+| Tests | Vitest (API), Node test runner (mobile) |
+
+```
+Android app (Expo)  ──HTTPS + JWT──▶  NestJS API  ──Prisma──▶  PostgreSQL
+                                         │
+                                         ├─ PDF invoices (PDFKit)
+                                         ├─ Invoice email (SMTP)
+                                         └─ Sign-in alerts (Expo push)
+```
+
+## Run it locally
+
+You need Node.js 24, npm 11, Docker Desktop and the Expo Go app (SDK 58) on an Android phone.
+The phone and the computer must be on the same Wi-Fi.
 
 ```sh
 npm install
-npm run setup
-npm run dev
+npm run setup            # starts PostgreSQL in Docker, applies migrations, adds demo data
+npm run dev:api          # API on http://localhost:3100/api (docs at /api/docs)
 ```
 
-Docker Desktop must be running for setup. Setup creates only this project's database, applies migrations and adds repeatable demo data. Existing application data is preserved when setup or seeding is rerun. Stop the app with Ctrl+C; the dev launcher stops only its own API/web processes.
-
-- Web: http://localhost:5184
-- API: http://localhost:3100/api
-- API documentation: http://localhost:3100/api/docs
-- PostgreSQL: localhost:5443 / `versity_business_management`
-- Database viewer: `npm run db:studio` (port 5557)
-
-Local demo login: **admin** / **12345678** (this isolated university copy only). Bootstrap creates the configured account only when the user table is empty. For an existing database, `npm run local:admin` provisions this requested local Owner account with audit history; existing accounts and business records are preserved. This is a local demonstration credential, not a production setup.
-
-## Separate from Afia
-
-- Dedicated Compose project, container `versity-business-postgres` and named volume.
-- Fresh database credentials and JWT secret in the ignored root `.env`.
-- Dedicated login cookie `versity_session`, browser storage keys and ports.
-- Workspace names `@versity/api`, `@versity/web`, `@versity/contracts`.
-- Private uploads use `apps/api/.versity-invoice-storage`.
-- Copied production credentials/uploads were removed. SMTP is unconfigured, so the demo cannot send invoice emails through Afia's account.
-- Original deployment scripts are disabled; the copied Git origin was removed. No commit or push was made.
-- Runtime, Prisma migrations and seed refuse database names other than `versity_business_management`.
-
-The database is a fresh university database, not a backup or connection to Afia. Do not point this copy at the original database or production host. The original project's files remain unchanged.
-
-## Ordinary products
-
-Product masters have SKU/item code, name, category, description and a default selling price. Each product has textual variants such as `Standard`, `Black`, `Black / M`, or `Blue / 32`.
-
-- Receive purchases using integer `quantity` and optional `unitCost` per variant. The API computes purchase totals; receiving stock does not create a supplier payment.
-- Sell using `mode: "BY_UNIT"`, positive whole `quantity`, and `unitPrice`. The API computes prices using integer cents, aggregates repeated variant rows, validates stock and allocates the oldest batches.
-- Optional `BY_METER` remains available for measured fabric. Piece-only items have zero Meter and do not trigger low-Meter warnings.
-- Customer due, later payments, invoices, cashbook, permissions and activity remain available.
-- Multiple categories in one store are supported. Multiple independent stores, IMEI/serial tracking, warranties, returns and offline posting are not included.
-- Clothing sizes are stock variants, not separate structured size fields. For example, `Black / M` and `Black / L` have independent quantities.
-
-Demo data: 8 products, 15 variants, 4 suppliers/containers, 3 customers, and 2 sales including one with ৳300 due. Categories include gadgets, clothing, stationery and home essentials. Run `npm run db:seed` to add any missing demo records without duplicating them.
-
-## Android app workflow
-
-Continue from [the current mobile workflow/checkpoint](docs/MOBILE-WORKFLOW.md); it records implementation order, decisions, checks and the exact next task for another chat.
-
-Run `npm run mobile:connect` to detect/verify the current LAN API and configure the mobile public URL, then restart Expo.
-
-## Android app preview
-
-The native Expo client now lives in `apps/mobile`. Start it from this root:
+In a second terminal:
 
 ```sh
-npm run start --workspace @versity/mobile
+npm run mobile:connect                     # points the app at this computer's LAN address
+npm run start --workspace @versity/mobile  # starts Expo; scan the QR code with Expo Go
 ```
 
-Open it manually with an SDK-compatible Expo Go app on your Android phone, then sign in with this university store account. The current mobile direction is light surfaces with a blue primary and subtle gradients (see `apps/mobile/src/theme.ts`). The app is live-only: login, inventory and posting use the existing university API configured in `apps/mobile/.env`; there is no sample mode.
+Demo login after `npm run setup`: **admin** / **12345678** (local demo database only).
 
-See [mobile setup and manual test guide](apps/mobile/README.md). Sales list/invoice reading, quantity-based New Sale checkout and manual Receive Stock with separate purchase/selling prices are connected. Customer accounts, due-payment allocation and receipt reading are also connected. Customer creation and initial Opening Due are connected too. Supplier/container/purchase directories and details are connected; product/variant and default selling-price editing is connected too. Cashbook ledger, filters, summary, native source details and four manual financial-entry workflows with exact-request recovery are connected; manual financial-entry void review/reason/status recovery is connected too; shared Settings/store profile with Owner review/save is connected; own Account/email/password is connected too; Owner Staff directory/create/edit/access is connected; Staff activation/deactivation/password reset with separate review is connected too; soft deletion and Owner Activity remain future phases. No APK or device test is claimed by the foundation.
+## Project structure
 
-## Android client integration
+```
+apps/api/             NestJS REST API, Prisma schema and migrations
+apps/mobile/          React Native + Expo Android app
+packages/contracts/   Types and business rules shared by the app and the API
+deploy/               Docker files and scripts for the live server
+docs/                 Design notes and screenshots
+```
 
-Use the API from a separate React Native + Expo client. A physical phone needs the computer's reachable LAN address or a separately hosted HTTPS API; `localhost` on the phone refers to the phone itself.
-
-`POST /api/auth/login` accepts `{ "identifier": "owner", "password": "..." }` and returns `{ "user": ..., "token": ... }`. Store the token in platform secure storage and send `Authorization: Bearer <token>` on authenticated requests. Existing browser authentication continues to use the isolated HttpOnly cookie. Logout/password reset invalidates sessions through the existing server rules.
-
-Relevant endpoints:
-
-- `GET /api/products?search=...` — product names, category, default price and available quantity.
-- `GET /api/inventory/items?search=...` — inventory grouped by product, variant and container batch.
-- `POST /api/purchases/receive` — supplier, container, product metadata and variant quantities/costs.
-- `POST /api/sales` — quantity/unit-price sale and due calculation.
-- Existing customer, payment, supplier, container, finance and staff endpoints.
-
-See `docs/locked-requirements.md` and the API docs for complete payloads. The inherited commercial-invoice OCR importer remains specialized to its existing document format; use manual purchasing for ordinary gadget/clothing receipts.
-
-## Checks
+## Tests
 
 ```sh
-npm run typecheck --workspace @versity/contracts
-npm run typecheck --workspace @versity/api
-npm run build --workspace @versity/api
-npm run test:api -- --maxWorkers=4
-npm run typecheck --workspace @versity/web
-npm run build --workspace @versity/web
+npm run test:api                            # API tests (816), some on a real database
+cd apps/mobile && node --import tsx --test src/lib/*.spec.ts && cd ../..   # mobile tests (172)
+npm run typecheck
 ```
 
-No browser automation is run. Browser and visual testing are performed manually by the project owner.
+## More screenshots
+
+<p>
+  <img src="docs/screenshots/login.jpg" width="160" alt="Login">
+  <img src="docs/screenshots/inventory.jpg" width="160" alt="Inventory">
+  <img src="docs/screenshots/product.jpg" width="160" alt="Product details">
+  <img src="docs/screenshots/receive-stock.jpg" width="160" alt="Receive stock">
+  <img src="docs/screenshots/sales.jpg" width="160" alt="Sales">
+</p>
+<p>
+  <img src="docs/screenshots/customer-payments.jpg" width="160" alt="Customer payments">
+  <img src="docs/screenshots/return-items.jpg" width="160" alt="Return items">
+  <img src="docs/screenshots/staff.jpg" width="160" alt="Staff">
+  <img src="docs/screenshots/activity.jpg" width="160" alt="Activity log">
+  <img src="docs/screenshots/settings.jpg" width="160" alt="Settings">
+</p>

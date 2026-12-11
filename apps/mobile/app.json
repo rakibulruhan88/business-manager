@@ -27,6 +27,12 @@
         }
       ]
     ],
-    "scheme": "versity"
+    "scheme": "versity",
+    "extra": {
+      "eas": {
+        "projectId": "c1dde2bd-5192-491c-adad-f0267b5ec4a2"
+      }
+    },
+    "owner": "ruhan7224"
   }
 }
